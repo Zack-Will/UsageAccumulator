@@ -130,10 +130,20 @@ describe("deploy/pricing.json", () => {
     for (const m of [
       "claude-opus-5", "claude-fable-5-1", "claude-fable-5", "claude-opus-4-8", "claude-opus-4-6", "claude-sonnet-5",
       "claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-2",
+      "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5",
       "gpt-6-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.3-codex",
+      "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra",
     ]) {
       expect(table[m], `${m} 缺少报价`).toBeDefined();
     }
+    // 官方特例：Opus / Sonnet 5.5、5.6 缓存读是 0.05x
+    expect(table["claude-sonnet-5-5"]!.rates.cache_read).toBe(0.1);
+    expect(table["claude-sonnet-5-6"]!.rates.cache_read).toBe(0.1);
+    // Haiku 5.5 按整个提示（含缓存读写）是否超过 100K 分档，超过则整次请求按高档
+    const haiku = (input: number, cacheRead: number) =>
+      computeCostUsd({ model: "claude-haiku-5-5", inputTokens: input, outputTokens: 1_000_000, cacheReadTokens: cacheRead, cacheWrite5mTokens: 0, cacheWrite1hTokens: 0 }, table)!.totalUsd;
+    expect(haiku(50_000, 50_000)).toBeCloseTo(0.05 * 0.1 + 0.05 * 0.01 + 0.5, 9);
+    expect(haiku(50_000, 50_001)).toBeCloseTo(0.05 * 0.5 + 0.050001 * 0.05 + 2.5, 9);
     // 5m 与 1h 必须是不同单价 —— 合并会让 87.8% 的缓存写入算错
     const opus = table["claude-opus-5"]!.rates;
     expect(opus.cache_write_1h).toBeGreaterThan(opus.cache_write_5m!);

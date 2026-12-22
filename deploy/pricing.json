@@ -9,7 +9,7 @@
     "      cache_write（Codex，不分 TTL）；tiers: [{ prompt_over, rates?, multiply? }] 按提示长度分档；aliases: 其它名字；source / verified_at: 来源与核实日期。",
     "缺某一项单价时，有这一项 token 的事件成本为 null，绝不当 0。"
   ],
-  "version": "2026-11-10",
+  "version": "2026-12-22",
   "_source": {
     "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
     "fetched_at": "2026-09-20T17:30:35Z",
@@ -125,6 +125,28 @@
       "cache_read": 0.1,
       "cache_write_5m": 1.25,
       "cache_write_1h": 2.0
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write_5m": 0.125,
+      "cache_write_1h": 0.2,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified_at": "2026-12-22",
+      "tiers": [
+        {
+          "prompt_over": 100000,
+          "rates": {
+            "input": 0.5,
+            "output": 2.5,
+            "cache_read": 0.05,
+            "cache_write_5m": 0.625,
+            "cache_write_1h": 1.0
+          }
+        }
+      ],
+      "note": "prompt 超过 100K（input + cache read + cache write 合计）时整次请求按高档计价"
     },
     "claude-mythos-5": {
       "input": 10.0,
@@ -242,6 +264,15 @@
       "source": "Anthropic 官方 $4 / $20、cache read $0.20",
       "verified_at": "2026-09-23"
     },
+    "claude-opus-5-6": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "cache_write_5m": 5.0,
+      "cache_write_1h": 8.0,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified_at": "2026-12-22"
+    },
     "claude-sonnet-4-20250514": {
       "input": 3.0,
       "output": 15.0,
@@ -280,11 +311,21 @@
     "claude-sonnet-5-5": {
       "input": 2.0,
       "output": 10.0,
-      "cache_read": 0.2,
+      "cache_read": 0.1,
       "cache_write_5m": 2.5,
       "cache_write_1h": 4.0,
-      "source": "Anthropic 官方 $2 / $10、cache read $0.20",
-      "verified_at": "2026-10-18"
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified_at": "2026-12-22",
+      "note": "cache read 为 0.05x input（$0.10），此前误记为 $0.20"
+    },
+    "claude-sonnet-5-6": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_read": 0.1,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4.0,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified_at": "2026-12-22"
     },
     "gpt-5.3-codex": {
       "input": 1.75,
@@ -295,10 +336,10 @@
       "verified_at": "2026-10-18"
     },
     "gpt-5.6-sol": {
-      "input": 4,
-      "output": 20,
-      "cache_read": 0.4,
-      "cache_write": 5,
+      "input": 5,
+      "output": 30,
+      "cache_read": 0.5,
+      "cache_write": 6.25,
       "tiers": [
         {
           "prompt_over": 272000,
@@ -311,7 +352,8 @@
         }
       ],
       "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
-      "verified_at": "2026-10-18"
+      "verified_at": "2026-12-22",
+      "note": "官方现价；此前误记为 $4 / $20"
     },
     "gpt-6-astra": {
       "input": 10,
@@ -330,7 +372,7 @@
         }
       ],
       "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
-      "verified_at": "2026-10-18"
+      "verified_at": "2026-12-22"
     },
     "gpt-6-luna": {
       "input": 0.1,
@@ -349,7 +391,7 @@
         }
       ],
       "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
-      "verified_at": "2026-10-18"
+      "verified_at": "2026-12-22"
     },
     "gpt-6-sol": {
       "input": 2,
@@ -368,7 +410,7 @@
         }
       ],
       "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
-      "verified_at": "2026-10-18"
+      "verified_at": "2026-12-22"
     },
     "gpt-6.1-sol": {
       "input": 2,
@@ -387,7 +429,83 @@
         }
       ],
       "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
-      "verified_at": "2026-10-18"
+      "verified_at": "2026-12-22"
+    },
+    "gpt-6.1-terra": {
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.05,
+      "cache_write": 1.25,
+      "tiers": [
+        {
+          "prompt_over": 272000,
+          "multiply": {
+            "input": 2,
+            "cache_read": 2,
+            "cache_write": 2,
+            "output": 1.5
+          }
+        }
+      ],
+      "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
+      "verified_at": "2026-12-22"
+    },
+    "gpt-6.2-astra": {
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write": 10,
+      "tiers": [
+        {
+          "prompt_over": 272000,
+          "multiply": {
+            "input": 2,
+            "cache_read": 2,
+            "cache_write": 2,
+            "output": 1.5
+          }
+        }
+      ],
+      "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
+      "verified_at": "2026-12-22"
+    },
+    "gpt-6.2-sol": {
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write": 2.5,
+      "tiers": [
+        {
+          "prompt_over": 272000,
+          "multiply": {
+            "input": 2,
+            "cache_read": 2,
+            "cache_write": 2,
+            "output": 1.5
+          }
+        }
+      ],
+      "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
+      "verified_at": "2026-12-22"
+    },
+    "gpt-6.3-astra": {
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write": 10,
+      "tiers": [
+        {
+          "prompt_over": 272000,
+          "multiply": {
+            "input": 2,
+            "cache_read": 2,
+            "cache_write": 2,
+            "output": 1.5
+          }
+        }
+      ],
+      "source": "https://developers.openai.com/api/docs/pricing（Standard API 等价价，非订阅实际计费）",
+      "verified_at": "2026-12-22"
     }
   }
 }
